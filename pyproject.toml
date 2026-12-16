@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crewai-zebracat"
+dynamic = ["version"]
+description = "CrewAI tools for Zebracat, the AI video generator API: let a crew plan and make text to video, with the exact price shown before anything is spent"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10,<3.14"
+authors = [{ name = "Zebracat" }]
+keywords = ["crewai", "crewai tools", "ai agents", "zebracat", "ai video generator", "text to video", "video api", "ai agent tools", "faceless youtube"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = ["crewai>=1.0", "zebracat>=0.2,<1"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://www.zebracat.ai/api?utm_source=pypi&utm_medium=referral&utm_campaign=dev-listings"
+Documentation = "https://docs.zebracat.ai"
+Source = "https://github.com/zebracatai/crewai-zebracat"
+
+[tool.hatch.version]
+path = "crewai_zebracat/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["crewai_zebracat"]
+
+[tool.hatch.build.targets.sdist]
+include = ["crewai_zebracat", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
