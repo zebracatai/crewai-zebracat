@@ -8,6 +8,8 @@ API reference and guides: [docs.zebracat.ai](https://docs.zebracat.ai)
 pip install crewai-zebracat
 ```
 
+Or straight from GitHub: `pip install git+https://github.com/zebracatai/crewai-zebracat`
+
 Python 3.10 to 3.13, CrewAI 1.0 or newer. It uses the official [`zebracat`](https://pypi.org/project/zebracat/) Python SDK.
 
 ## Setup
