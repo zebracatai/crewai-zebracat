@@ -8,9 +8,7 @@ API reference and guides: [docs.zebracat.ai](https://docs.zebracat.ai)
 pip install crewai-zebracat
 ```
 
-Needs Python 3.10 to 3.13 (CrewAI does not support 3.14 yet).
-
-Python 3.10 to 3.13, CrewAI 1.0 or newer. It uses the official [`zebracat`](https://pypi.org/project/zebracat/) Python SDK.
+Needs Python 3.10 to 3.13 (CrewAI does not support 3.14 yet) and CrewAI 1.0 or newer. It uses the official [`zebracat`](https://pypi.org/project/zebracat/) Python SDK.
 
 ## Setup
 
