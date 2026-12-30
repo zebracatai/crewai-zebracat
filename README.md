@@ -10,13 +10,37 @@ pip install crewai-zebracat
 
 Needs Python 3.10 to 3.13 (CrewAI does not support 3.14 yet) and CrewAI 1.0 or newer. It uses the official [`zebracat`](https://pypi.org/project/zebracat/) Python SDK.
 
-## Setup
+## Sign in
 
-Create an API key at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers) and export it. API keys pay from your API balance.
+Pick one:
+
+**Your Zebracat account.** Videos spend your plan's credit. Sign in once in your browser, then ask for it in code:
+
+```bash
+python -m zebracat login
+```
+
+```python
+tools = zebracat_tools(auth="account")
+```
+
+**An API key.** Videos spend your API dollar balance. Create one at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers):
 
 ```bash
 export ZEBRACAT_API_KEY=sk-...
 ```
+
+```python
+tools = zebracat_tools()                  # or zebracat_tools(api_key="sk-...")
+```
+
+**Your app's own OAuth token.** Videos spend the credit of the account that gave the token. Pass a string, or a function that is called before each request:
+
+```python
+tools = zebracat_tools(access_token=get_token)
+```
+
+Each tool takes the same arguments, for example `ZebracatPlanVideoTool(auth="account")`, or a `client=Zebracat(...)` you made yourself. A stored sign-in is used only when you pass `auth="account"`.
 
 ## The tools
 
@@ -65,8 +89,6 @@ print(video["video_url"], video["editor_url"])
 ```
 
 Every tool returns a JSON string with `task_id`, `phase` and a `next_step` sentence the agent can follow. A failed video comes back with its `error`.
-
-Pass `api_key="sk-..."` or `client=Zebracat(...)` to any tool instead of the environment variable.
 
 ## Develop
 
