@@ -1,36 +1,56 @@
 from __future__ import annotations
 
 import json
-from typing import List, Literal, Optional, Type
+from typing import Callable, List, Literal, Optional, Type, Union
 
 from crewai.tools import BaseTool
 from crewai.tools.base_tool import EnvVar
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
-from zebracat import Zebracat
+from zebracat import Zebracat, ZebracatError
 
 from crewai_zebracat import _video
 
-_ENV = [EnvVar(name="ZEBRACAT_API_KEY", description="Zebracat API key from studio.zebracat.ai/developers", required=True)]
+AccessToken = Union[str, Callable[[], str]]
+
+_ENV = [
+    EnvVar(
+        name="ZEBRACAT_API_KEY",
+        description="Zebracat API key from studio.zebracat.ai/developers. Not needed with auth or access_token.",
+        required=False,
+    )
+]
 
 
 class _ZebracatTool(BaseTool):
-    """Shared client handling. Pass ``client``, or ``api_key``, or set ``ZEBRACAT_API_KEY``."""
+    """Shared client handling. Pass one of ``client``, ``api_key``, ``access_token`` or ``auth="account"``, or set
+    ``ZEBRACAT_API_KEY``. The ``zebracat`` package checks them when the tool is first used."""
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    # hide_input_in_errors: a validation error would otherwise print the key or token it was given.
+    model_config = ConfigDict(arbitrary_types_allowed=True, hide_input_in_errors=True)
 
     env_vars: List[EnvVar] = Field(default_factory=lambda: list(_ENV))
     api_key: Optional[str] = Field(default=None, exclude=True, repr=False)
+    access_token: Optional[AccessToken] = Field(default=None, exclude=True, repr=False)
+    # Not a secret: it stays in saved data, so a crew restored from a checkpoint keeps paying from the same place.
+    auth: Optional[Literal["account"]] = None
     _zebracat: Optional[Zebracat] = PrivateAttr(default=None)
 
     def __init__(self, client: Optional[Zebracat] = None, **data: object) -> None:
         super().__init__(**data)
+        if client is not None:
+            _refuse_two_sign_ins(self.access_token, self.auth)
         self._zebracat = client
 
     @property
     def client(self) -> Zebracat:
         if self._zebracat is None:
-            self._zebracat = Zebracat(api_key=self.api_key)
+            self._zebracat = Zebracat(api_key=self.api_key, access_token=self.access_token, auth=self.auth)
         return self._zebracat
+
+
+def _refuse_two_sign_ins(access_token: Optional[AccessToken], auth: Optional[str]) -> None:
+    if access_token is not None or auth is not None:
+        raise ZebracatError("Pass either client or access_token/auth, not both: the client is already signed in.")
 
 
 class PlanVideoInput(BaseModel):
@@ -118,12 +138,20 @@ class ZebracatGetVideoTool(_ZebracatTool):
         return json.dumps(_video.get_video(self.client, task_id))
 
 
-def zebracat_tools(api_key: Optional[str] = None, client: Optional[Zebracat] = None) -> List[BaseTool]:
+def zebracat_tools(
+    api_key: Optional[str] = None,
+    client: Optional[Zebracat] = None,
+    *,
+    access_token: Optional[AccessToken] = None,
+    auth: Optional[Literal["account"]] = None,
+) -> List[BaseTool]:
     """The four Zebracat tools sharing one client: plan, answer, generate, check."""
-    shared = client or Zebracat(api_key=api_key)
-    return [
-        ZebracatPlanVideoTool(client=shared),
-        ZebracatAnswerQuestionTool(client=shared),
-        ZebracatGenerateVideoTool(client=shared),
-        ZebracatGetVideoTool(client=shared),
-    ]
+    if client is not None:
+        _refuse_two_sign_ins(access_token, auth)
+    shared = client or Zebracat(api_key=api_key, access_token=access_token, auth=auth)
+    tools: List[BaseTool] = []
+    for tool_class in (ZebracatPlanVideoTool, ZebracatAnswerQuestionTool, ZebracatGenerateVideoTool, ZebracatGetVideoTool):
+        tool = tool_class(auth=auth)
+        tool._zebracat = shared
+        tools.append(tool)
+    return tools

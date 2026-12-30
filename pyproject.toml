@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Typing :: Typed",
 ]
-dependencies = ["crewai>=1.0", "zebracat>=0.2,<1"]
+dependencies = ["crewai>=1.0", "zebracat>=0.4,<1"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
@@ -38,7 +38,7 @@ path = "crewai_zebracat/__init__.py"
 packages = ["crewai_zebracat"]
 
 [tool.hatch.build.targets.sdist]
-include = ["crewai_zebracat", "tests", "README.md", "LICENSE"]
+include = ["crewai_zebracat", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
