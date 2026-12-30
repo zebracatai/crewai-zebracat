@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-30)
 
 ### Added
 - `auth="account"` on every tool and on `zebracat_tools()`: use the sign-in that `python -m zebracat login` stored on
